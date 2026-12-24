@@ -1,0 +1,73 @@
+[
+  {
+    "id": "stones-creek",
+    "name": "Stones Creek",
+    "description": "A small American town full of people with above-average abilities.",
+    "order": [
+      "whitney-the-ultimate-party-girl",
+      "suzie",
+      "rinaya-al-zahra",
+      "aaliyah-sorrentino",
+      "beth",
+      "ginny-mctavern",
+      "saphira",
+      "cassidy-stevenson",
+      "brooks-callahan",
+      "kou-moriyama",
+      "trinity",
+      "sachiel",
+      "rowan-ashford"
+    ]
+  },
+  {
+    "id": "best-with-athena-nyx",
+    "name": "Best with Athena/Nyx!",
+    "description": "Vid’s picks for Athena and Nyx.",
+    "order": [
+      "whitney-the-ultimate-party-girl",
+      "fiona-and-penelope",
+      "aaliyah-sorrentino",
+      "eriboea-the-mail-order-bride",
+      "beth",
+      "selina",
+      "feng-guzhong",
+      "cassidy-stevenson",
+      "kou-moriyama",
+      "jaiden-half-vampire-monster-slayer",
+      "sachiel",
+      "rhett",
+      "the-raspberry-twins",
+      "yessa"
+    ]
+  },
+  {
+    "id": "gag-collection",
+    "name": "GAG collection",
+    "description": "Meet the Government Assigned Girlfriend program.",
+    "order": [
+      "c-117-cassara",
+      "c-525-calla",
+      "the-gag-trinity",
+      "c-664-coraline",
+      "c-223-cerys",
+      "x-000-caden",
+      "c-537-celeste",
+      "c-148-cayenne",
+      "c-901-coda",
+      "c-314-clematine",
+      "c-846-cheri",
+      "c-435-caelia",
+      "p-001-a-p-001-b-cassia-cyra"
+    ]
+  },
+  {
+    "id": "past-and-present",
+    "name": "Past and Present",
+    "description": "The Past and Present saga.",
+    "order": [
+      "sir-quinton",
+      "quintessa",
+      "quinn"
+    ]
+  }
+]

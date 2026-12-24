@@ -1,0 +1,35 @@
+name: Scene request
+description: Suggest a scene for a character.
+title: "Scene request for "
+labels: ["scene request"]
+body:
+  - type: markdown
+    attributes:
+      value: This request is public. Keep it non-explicit and leave out personal details.
+  - type: input
+    id: bot
+    attributes:
+      label: Bot
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Scene idea
+      description: What would you like to happen?
+    validations:
+      required: true
+  - type: dropdown
+    id: mood
+    attributes:
+      label: Mood or tone
+      options:
+        - Funny
+        - Cozy
+        - Romantic
+        - Tense
+        - Bittersweet
+  - type: textarea
+    id: avoid
+    attributes:
+      label: Anything to avoid?

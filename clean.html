@@ -1,0 +1,47 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Clean a picture | Vid’s characters</title>
+<style>body{background:#161617;color:#fff;max-width:36rem;margin:10vh auto;padding:20px;font:18px/1.5 system-ui}input,a{font:inherit;color:inherit}a{display:inline-block;padding:12px;background:#fff;color:#111}a[hidden]{display:none}canvas{display:block;max-width:100%;max-height:45vh;margin:18px 0}</style>
+<h1>Clean a picture</h1><p>Choose a portrait, then download the new file. This page works offline. It redraws the pixels as a still WebP up to 1200 pixels wide. Animated pictures become stills.</p>
+<label>Picture <input type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
+<p role="status"></p><a hidden>Download clean picture</a><canvas hidden></canvas>
+<script>
+const input=document.querySelector('input'), canvas=document.querySelector('canvas'),save=document.querySelector('a'),statusText=document.querySelector('[role]');
+async function strip(blob){
+ // Some browsers add an ICC profile during canvas export. Keep only pixel chunks.
+ const bytes=new Uint8Array(await blob.arrayBuffer()),v=new DataView(bytes.buffer);
+ const out=[bytes.slice(0,12)];
+ let length=12;
+ for(let pos=12;pos<bytes.length;){
+  const type=String.fromCharCode(...bytes.slice(pos,pos+4));
+  const size=v.getUint32(pos+4,true),end=pos+8+size+(size%2);
+  if(end>bytes.length)throw Error();
+  if(['VP8X','ALPH','VP8 ','VP8L'].includes(type)){
+   const chunk=bytes.slice(pos,end);
+   if(type==='VP8X')chunk[8]&=16;
+   out.push(chunk);length+=chunk.length;
+  }
+  pos=end;
+ }
+ new DataView(out[0].buffer).setUint32(4,length-8,true);
+ return new Blob(out,{type:'image/webp'});
+}
+input.onchange=async()=>{
+ const file=input.files[0];
+ if(save.href)URL.revokeObjectURL(save.href);
+ save.hidden=true;canvas.width=0;
+ if(!file)return;
+ input.disabled=true;
+ try{
+  const im=await createImageBitmap(file);
+  canvas.width=Math.min(1200,im.width);canvas.height=Math.round(im.height*canvas.width/im.width);
+  canvas.getContext('2d').drawImage(im,0,0,canvas.width,canvas.height);im.close();
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',.9));
+  if(!blob||blob.type!=='image/webp')throw Error();
+  save.download=(file.name.replace(/\.[^.]+$/,'').toLowerCase().replace(/[^a-z0-9]+/g,'-')||'portrait')+'-clean.webp';
+  save.href=URL.createObjectURL(await strip(blob));save.hidden=false;canvas.hidden=false;
+  statusText.textContent='Ready. Upload only the new copy.';
+ }catch{statusText.textContent='Could not create a WebP. Try a PNG or JPEG in a current Chrome or Edge browser.'}
+ finally{input.disabled=false}
+};
+</script></html>

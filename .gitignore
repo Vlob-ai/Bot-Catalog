@@ -1,0 +1,8 @@
+public/
+__pycache__/
+*.pyc
+preview/
+*.csv
+*.zip
+.env
+.raw/
