@@ -113,10 +113,14 @@ for g in groups:
   bots[s]['collections'].append(k)
  if len(set(g['order']))!=len(g['order']):fail('collections.json lists a bot twice in '+k+'. Remove the duplicate.')
  cs[k]=g
+cover=root/'vids-character-library.png'
+inspect_picture(cover)
+with Image.open(cover) as im:cover_width,cover_height=im.size
 if '--check' in sys.argv:print('All entries are valid.');sys.exit()
 if out.is_symlink():fail('public must be a regular output folder.')
 if out.exists():shutil.rmtree(out)
 (out/'art').mkdir(parents=True)
+shutil.copyfile(cover,out/'art'/cover.name)
 def luminance(rgb):
  return sum(weight*(v/12.92 if v<=.04045 else ((v+.055)/1.055)**2.4) for weight,v in zip((.2126,.7152,.0722),rgb))
 def palette(im):
@@ -298,7 +302,11 @@ def page(key,body,title='',pic=''):
  meta=''
  if not offline:
   meta=f'<link rel="canonical" href="{origin+key}.html"><meta property="og:title" content="{name}"><meta property="og:url" content="{origin+key}.html"><meta property="og:type" content="website">'
-  if pic:meta+=f'<meta property="og:image" content="{origin+images[pic][0]}-sm.webp"><meta name="twitter:card" content="summary_large_image">'
+  if key=='index':
+   meta+=f'''<meta property="og:image" content="{origin}art/{cover.name}">
+   <meta property="og:image:type" content="image/png"><meta property="og:image:width" content="{cover_width}"><meta property="og:image:height" content="{cover_height}">
+   <meta property="og:image:alt" content="Vid’s Character Library, gold lettering over a dragon on black"><meta name="twitter:card" content="summary_large_image">'''
+  elif pic:meta+=f'<meta property="og:image" content="{origin+images[pic][0]}-sm.webp"><meta name="twitter:card" content="summary_large_image">'
  else:meta='''<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; font-src data:; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">'''
  return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{name}</title>{meta}<style>{fonts()}{css}</style></head>
  <body style="{bots[key[2:]]['theme'] if key.startswith('b/') else ''}"><a class="skip" href="#main">Skip to content</a><header><a class="brand" href="{homeurl}">{mark}Vid’s characters</a>
@@ -308,7 +316,7 @@ def page(key,body,title='',pic=''):
 {js}</script></body></html>'''
 def first(s):return next(iter(bots[s]['pictures']),s+'-type')
 offline=False;prefix=''
-(out/'index.html').write_text(page('index',home(),pic=first(order[0])),encoding='utf8')
+(out/'index.html').write_text(page('index',home()),encoding='utf8')
 prefix='../'
 for path,d,fn in [('b',bots,detail),('c',cs,collection)]:
  (out/path).mkdir()
