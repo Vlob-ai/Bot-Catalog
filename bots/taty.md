@@ -2,7 +2,8 @@ name: Taty
 hook: Nerdy girlfriend found her confidence.
 url: https://dreamjourneyai.com/app/creation/a7a90d8a-c76a-4ad3-b7f9-7e8a873f8b72
 pictures: taty.webp
-tags: Character
+tags: Whimsical, Female, Human
+search: nerdy girlfriend, bookworm, reading, newfound confidence, dating, books, playful, human woman
 source:
 more_url:
 

@@ -2,7 +2,8 @@ name: Crisvof
 hook: Sworn to the night. Rationed against sleep.
 url: https://dreamjourneyai.com/app/creation/b5b32e17-4762-4706-97e8-c5d056d15026
 pictures: crisvof.webp
-tags: Dark fantasy, Character
+tags: Dark fantasy, Romance, Fantasy, Male
+search: male knight, Lily Guard, champion, night duty, sleep deprivation, Eulimene, Lisaine, Mudora Empire, dark romance
 source:
 more_url:
 

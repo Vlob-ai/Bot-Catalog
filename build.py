@@ -54,10 +54,12 @@ def load_bot(f):
   k,sep,v=line.partition(':')
   if not sep or k in d:fail(name+' needs one line per field, with a colon after each field name.')
   d[k]=v.strip()
- keys(d,['name','hook','url','pictures','tags','source','more_url'],name)
+ d.setdefault('tags','')
+ d.setdefault('search','')
+ keys(d,['name','hook','url','pictures','tags','search','source','more_url'],name)
  if re.search(r'(?im)^[a-z_]+:\s',bio):fail(name+' has a field after the blank line. Put the fields at the top and only prose below them.')
  if not d['name'] or not d['hook']:fail(name+' needs both a name and a public hook.')
- for field in ('name','hook','source','tags'):
+ for field in ('name','hook','source','tags','search'):
   plain(d[field],f'{name} ({field})')
  for line in bio.splitlines():plain(line,f'{name} (bio)')
  if len(bio.split())>100:fail(name+' needs a shorter bio. Keep it under 100 words.')
@@ -65,10 +67,17 @@ def load_bot(f):
  if not m:fail(name+' needs the DreamJourney link ending in the character ID.')
  d['url']='https://dreamjourneyai.com/app/creation/'+m[1].lower()
  if d['more_url'] and not re.fullmatch(r'https://[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/[\w/.-]*',d['more_url']):fail(name+' needs a plain https link for more_url or leave it empty.')
- for k in ['tags','pictures']:
+ for k in ['tags','search','pictures']:
   d[k]=csv(d[k])
   if len(set(d[k]))!=len(d[k]) or '' in d[k]:fail(name+' has a repeated or empty item in '+k+'.')
- if not 1<=len(d['tags'])<=5:fail(name+' needs one to five tags.')
+ if len(d['search'])>20:fail(name+' needs 20 or fewer search words or phrases. Separate them with commas.')
+ if len({term.casefold() for term in d['search']})!=len(d['search']):fail(name+' repeats a search phrase. Keep it once.')
+ for term in d['search']:
+  if len(term)>60 or '|' in term or not any(c.isalnum() for c in term):fail(name+' needs plain search words or short phrases under 61 characters. Remove vertical bars and use commas between phrases.')
+ if len(d['tags'])>24:fail(name+' has too many tags. Keep up to 24 short tags.')
+ if len({t.casefold() for t in d['tags']})!=len(d['tags']):fail(name+' repeats a tag with different capitalization. Keep it once.')
+ for t in d['tags']:
+  if len(t)>40 or not t[0].isalnum() or not re.fullmatch(r"[\w][\w +&'’.-]*",t):fail(name+' needs short tags starting with a letter or number. Separate them with commas and remove special characters like | or #.')
  for p in d['pictures']:
   if not re.fullmatch(r'[\w -]+\.(webp|jpg|jpeg|png|gif)',p,re.I) or p not in filenames:fail(name+' needs a matching picture in bots. Check spelling, capitalization and extension.')
  return dict(d,bio=bio.strip(),slug=f.stem,collections=[])
@@ -215,11 +224,14 @@ def art(s,i=0,big=False,hero=False):
  html=f'<img {src} style="object-position:{x}% {y}%" width="{w}" height="{h}" alt="{label}" loading="{loading}">'
  if big and moving:html+=f'<button class="play js" data-motion="{esc(p) if offline else url}">Play animation</button>'
  return html
+# Other tags are searchable but don't take up space on profiles or in the filter row.
+chip_tags=set('Female|Male|Fantasy|Romance|Sci-fi|Modern|Urban fantasy|Dark fantasy|Comedy|Mystery|Horror|Slice of life|Supernatural|Magic|Elves|Demons|Dragons|Vampires|AI & Robots|Deities|Heroes|Villains|RPG|Scenario|Anime|Games|Girlfriend|Wife|Boyfriend|Medieval'.split('|'))
+def visible_tags(tags):return [t for t in tags if t in chip_tags]
 def tiles(items,filterable=False,compact=False):
  content=''
  for s in items:
-  b=bots[s];groups=' '.join(cs[k]['name'] for k in b['collections'])
-  attrs=f'data-tags="{esc("|".join(b["tags"]))}" data-groups="{"|".join(b["collections"])}" data-info="{esc(b["bio"]+" "+b["source"]+" "+groups)}"' if filterable else ''
+  b=bots[s]
+  attrs=f'data-tags="{esc("|".join(visible_tags(b["tags"])))}" data-other="{esc("|".join(t for t in b["tags"] if t not in chip_tags))}" data-search="{esc("|".join(b["search"]))}" data-groups="{"|".join(b["collections"])}" data-source="{esc(b["source"])}" data-info="{esc(b["bio"])}"' if filterable else ''
   hook='' if compact else '<small>'+esc(b['hook'])+'</small>'
   content+=f'''<a class="tile" {attrs} href="{link('b/'+s)}"><span class="poster">{art(s)}</span><strong>{esc(b["name"])}</strong>{hook}</a>'''
  return '<div class="grid">'+content+'</div>'
@@ -228,18 +240,26 @@ def group_link(k):return f'<a href="{link("c/"+k)}">{esc(cs[k]["name"])} {arrow}
 def home():
  featured=[s for s in ['suzie','crisvof','beth','plumb','emiee-karimi','camila-restrepo-montoya-chrysoberyl','servette-and-seffore'] if s in bots] or order[:5]
  banners=''.join(f'<a class="feature" href="{link("b/"+s)}" aria-label="{esc(bots[s]["name"])}">{art(s,hero=True)}<span>{esc("Servette & Seffore" if s=="servette-and-seffore" else bots[s]["name"].split()[0])}</span></a>' for s in featured)
- tags=sorted(set(t for b in bots.values() for t in b['tags']))
+ from collections import Counter
+ popular=Counter(t for b in bots.values() for t in b['tags'] if t in chip_tags)
+ suggestions=''.join(f'<a href="?{urlencode(dict(tag=t))}#gallery">{esc(t)} ({n})</a>' for t,n in popular.most_common(3))
  return f'''<section class="hero" aria-label="Featured portraits">{banners}</section>
 
- <section id="gallery"><div class="tools"><h2>Gallery <small aria-live="polite" id="count">{len(bots)}</small></h2>
- <div class="find js">{search}<input id="search" type="search" aria-label="Search characters" placeholder="Search characters" autocomplete="on"></div>
- <select class="js" aria-label="Filter by genre or type" id="tag"><option value="">All genres &amp; types</option>{options((t,t) for t in tags)}</select>
+ <section id="gallery"><div class="tools"><h2>Gallery <small id="count">{len(bots)}</small></h2>
+ <div class="find js">{search}<input id="search" type="search" aria-label="Search characters" placeholder="Search names, tags or stories" maxlength="120" aria-controls="gallery" autocomplete="on"></div>
  <select class="js" aria-label="Filter by collection" id="group"><option value="">All collections</option>{options((k,g['name']) for k,g in cs.items())}</select></div>
+ <div class="filters js" role="group" aria-label="Filter by tags"><div id="chips"></div><button id="more" aria-expanded="false" aria-controls="chips">More tags</button><button id="reset" hidden>Clear filters</button></div>
+ <div id="status" class="sr" role="status" aria-atomic="true"></div>
  <nav id="sets" aria-label="Collections">{''.join(group_link(k) for k in cs)}</nav>
- <div id="empty" hidden>No matches. <button>Clear filters</button></div>{tiles(order,True)}</section>'''
+ <div id="empty" hidden>No matches. {'Try one of these tags '+suggestions if suggestions else 'Try a different search.'}</div>{tiles(order,True)}</section>'''
 def collection(k):
  g=cs[k]
  return f'<small class="eyebrow">Collection</small><h1>{esc(g["name"])}</h1><p>{esc(g["description"])}</p>'+tiles(g['order'])
+def tag_links(tags):
+ tags=visible_tags(tags)
+ if not tags:return ''
+ links=''.join(f'<a href="{prefix if offline else prefix+"index.html"}?{urlencode(dict(tag=t))}#gallery">{esc(t)}</a>' for t in tags)
+ return '<div class="profile-tags" role="group" aria-label="Browse by tag">'+links+'</div>'
 def detail(s):
  b=bots[s];n=esc(b['name'])
  links=f'<a class="button" href="{esc(b["url"])}">Meet on DreamJourney {arrow}</a>' if not offline else f'<button class="button" data-offsite>Meet on DreamJourney {arrow}</button>'
@@ -256,7 +276,7 @@ def detail(s):
    related+=f'''<section class="related"><div><h2>Also in {esc(g['name'])}</h2><a href="{link('c/'+k)}">See all {len(g['order'])} {arrow}</a></div>{tiles(others,compact=True)}</section>'''
  bio=''.join('<p>'+esc(p)+'</p>' for p in b['bio'].split('\n\n') if p.strip())
  return f'''<article class="{'long' if len(n)>23 or len(b['hook']+b['bio'])>150 else 'short'}"><div class="portraits">{pics}</div><div class="bio">
- <small class="eyebrow">{esc(" / ".join(b["tags"]))}</small><h1>{n}</h1><p class="hook">{esc(b["hook"])}</p>{bio}
+ {tag_links(b['tags'])}<h1>{n}</h1><p class="hook">{esc(b["hook"])}</p>{bio}
  <div class="actions">{request}<small>Requests are public and require a free GitHub account.</small>{links}</div>{source}</div></article>{related}'''
 
 mock='''<dialog id="request"><form method="dialog"><small class="eyebrow">Preview only</small><h2>Request a scene</h2><p>Nothing will be sent. Keep requests non-explicit and leave out personal details.</p>
@@ -284,7 +304,8 @@ def page(key,body,title='',pic=''):
  <body style="{bots[key[2:]]['theme'] if key.startswith('b/') else ''}"><a class="skip" href="#main">Skip to content</a><header><a class="brand" href="{homeurl}">{mark}Vid’s characters</a>
  <button class="js surprise">{shuffle} Surprise me</button></header><main id="main" tabindex="-1">
  <a class="back" href="{homeurl}" {'hidden' if key=='index' else ''}>{arrow} Gallery</a>{body}</main>{footer}
- {mock if offline else ''}<script>{js}</script></body></html>'''
+ {mock if offline else ''}<script>{read(root/'search.js') if key=='index' else ''}
+{js}</script></body></html>'''
 def first(s):return next(iter(bots[s]['pictures']),s+'-type')
 offline=False;prefix=''
 (out/'index.html').write_text(page('index',home(),pic=first(order[0])),encoding='utf8')

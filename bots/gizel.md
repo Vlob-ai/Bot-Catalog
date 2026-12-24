@@ -2,7 +2,8 @@ name: Gizel
 hook: Goth girlfriend - hates almost everything.
 url: https://dreamjourneyai.com/app/creation/735794ba-643f-4b42-85c1-3f1a0cf42b68
 pictures: gizel.webp
-tags: Dark, Magic, Character
+tags: Dark, Magic, Slice of life, Female, Urban fantasy
+search: goth girlfriend, moody, grumpy, cynical, secretly affectionate, tsundere, alternative style, dark magic, alternative fashion
 source:
 more_url:
 

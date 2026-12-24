@@ -2,7 +2,8 @@ name: Big Gulp CEO
 hook: CEO of Big Gulp Entps. 5'5" of gracious inches.
 url: https://dreamjourneyai.com/app/creation/97f00ad5-fe63-47ba-bc13-fbdc27655696
 pictures: big-gulp-ceo.webp
-tags: Comedy, Modern, Character
+tags: Comedy, Modern, Slice of life, Female
+search: woman CEO, boss, executive, company, deadlines, social media, businesswoman, office comedy, online community
 source:
 more_url:
 

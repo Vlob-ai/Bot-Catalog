@@ -16,7 +16,7 @@ Visitors can browse profiles and collections without an account. Requests open p
    ```sh
    git init -b main
    git config --local user.name "Vlob-ai"
-   git config --local user.email "340245363+Vlob-ai@users.noreply.github.com"
+   git config --local user.email "<your GitHub noreply address>"
    git var GIT_AUTHOR_IDENT
    ```
 
@@ -38,7 +38,7 @@ The site makes a 480-pixel thumbnail and a large WebP up to 1200 pixels wide. Sm
 
 1. Open **bots → Add file → Upload files** and upload the cleaned picture. Then choose **Add file → Create new file**. To edit an existing file, open it and click the pencil.
 2. Use a short lowercase filename like **suzie.md**. Use letters, numbers and hyphens. **Never change a bot’s filename after launch.** DreamJourney comments link to that address. Editing the display name, bio or art is fine. The site root is https://vlob-ai.github.io/Bot-Catalog/ and the path is case-sensitive. For example, bots/suzie.md always gives https://vlob-ai.github.io/Bot-Catalog/b/suzie.html. Share that .html address. The build also writes b/suzie/index.html so the same profile works at b/suzie/ and via normal directory redirection at b/suzie. Never reuse a retired filename for a different bot. Removed profiles get the site’s custom 404 page with gallery and search links.
-3. Copy **copy-me.txt**. Fill in the name, public hook, DreamJourney link, picture filename and one to five comma-separated tags. Include Character or Scenario. Either /app/creation/ID or /app/create/bot/ID works. Check that the bot is public. The site always links to its public page.
+3. Copy **copy-me.txt**. Fill in the name, public hook, DreamJourney link, picture filename and any tags you want. The tags line is optional. Separate tags with commas and reuse existing spellings. Use Scenario for a playable setting. The search line is optional too. Either /app/creation/ID or /app/create/bot/ID works. Check that the bot is public. The site always links to its public page.
 4. Match picture names exactly, including capital letters. JPG, JPEG, PNG, WebP and GIF extensions work in any case. For multiple pictures, separate names with commas. The first is the cover. Leave pictures empty for a type-only cover.
 5. Put a fan work’s title in source. Use more_url for an optional secure cast page. Keep unused field names with empty values. The hook can stand alone. For a bio, leave a blank line after the fields and one between paragraphs. Use public material only and skip spoilers.
 6. Commit and check **Actions → Character gallery**. A failed run leaves the previous site in place. Open the failed build step and look for “Please fix”.
@@ -64,3 +64,21 @@ python -B build.py
 Open **public/index.html**. The build replaces the generated public folder. To also make a single-file review copy outside the repository, run `python -B build.py --preview ../preview.html`. The offline copy uses smaller pictures and sampled animation frames. It opens local dialogs for requests and outbound links.
 
 Anybody and Barlow are self-hosted subsets. Their SIL Open Font Licenses and copyright notices are included in **fonts**.
+
+## Search and tags
+
+The gallery ranks the public name, search terms, tags, collection names, fan source, hook and bio locally. No accounts, model calls or search service. Use the collection menu and tap tags to narrow results. Counts include close matches. Share the resulting gallery URL. For example, `index.html?q=wizard&tag=Fantasy&tag=Male` selects both tags. Profile URLs stay the same.
+
+Use up to 24 tags of up to 40 characters each. Leave the line blank or omit it to skip tags. Use only public descriptions or public DreamJourney tags. The ordinary build reads the Markdown files directly. There is no index to maintain.
+
+### Optional search words
+
+Write a single optional `search:` line above the blank line in a bot file. Omit it or leave it blank and ordinary search still works. Try 8 to 20 comma-separated words or short phrases. The limit is 20 phrases of up to 60 characters each. For example, Amos has `search: cowboy, outlaw, retired, carpenter, woodworker, riverboat, vigilante, rainy town, Astoria, western man, frontier`.
+
+Think of words someone might remember after forgetting the name. Include the job, who the person is to the visitor, setting, personality, type of being and familiar series names where the public description supports them. Check whose family or job it is. Keep surprises out. **These words ship in public HTML**, even though the page doesn't display them. Use no private card text.
+
+Thirty tags have buttons in the gallery and on profiles. Other tags still match searches. Use the exact spellings in the `chip_tags` list in `build.py` for buttons. Maintain shared vocabulary and known misspellings in `search.js`. Keep a real word out of the spelling list even if it resembles a popular name. Search terms work without running any extra tool.
+
+### Optional local suggestions
+
+In a local environment that already has GLiClass, Transformers, PyTorch and the GLiClass v4 edge weights, run `python suggest.py PATH_TO_LOCAL_MODEL ../suggestions.csv`. It runs on CPU with network model loading disabled. Choose a new output filename each time. It reads only the name, hook and public bio from the catalog. Inspect the confidence and supporting sentence before copying individual tags to the tags line. Check who the sentence describes, jokes and negation. Scores are model estimates. Keep review files outside the repository. GitHub Actions and the site do not use them.

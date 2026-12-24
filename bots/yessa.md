@@ -2,7 +2,8 @@ name: Yessa
 hook: What does one do with life anew?
 url: https://dreamjourneyai.com/app/creation/f05c0004-7fbf-4dfb-8ec1-57731058088b
 pictures: yessa.webp
-tags: Fantasy, Dark fantasy, Character
+tags: Fantasy, Dark fantasy, Dragons, Female
+search: dragon woman, new life, fresh start, companionship, starting over, uncertainty, change, dark fantasy
 source:
 more_url:
 

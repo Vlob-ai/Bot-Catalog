@@ -104,3 +104,26 @@ dialog :is(input,select,textarea){display:block;width:100%;padding:10px;margin-t
  .long .hook{font-size:20px}
  .long .actions{margin-top:12px;padding-top:10px}
 }
+
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.filters,#chips,.profile-tags,#empty{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+#chips{display:contents}
+.filters{margin:-6px 0 24px}
+.filters button,.profile-tags a,#empty a{font-size:16px;padding:6px 13px;min-height:37px;border-radius:24px;gap:7px}
+.filters span{font-size:14px;opacity:.82;font-variant-numeric:tabular-nums}
+.filters button[aria-pressed=true],.filters button:hover{background:var(--paper);color:var(--ink)}
+.filters button[aria-pressed=true]:before{content:'✓'}
+#more,#reset{border:0;text-decoration:underline;text-underline-offset:4px}
+#empty{padding:18px 0}
+.profile-tags a,#empty a{display:inline-flex;align-items:center;border:1px solid var(--accent);color:var(--accent);font-weight:600;overflow-wrap:anywhere;max-width:100%}
+.profile-tags a:hover,#empty a:hover{background:var(--accent);color:var(--ink)}
+.close{grid-column:1/-1;display:flex;align-items:center;gap:14px;font:600 17px Barlow,sans-serif;color:var(--dim);margin:0}
+.close:after{content:'';height:1px;flex:1;background:var(--line)}
+.find{max-width:460px}
+#gallery{scroll-margin-top:10px}
+@media(max-width:780px){
+ .tools select{grid-column:1/-1;width:100%}
+ .filters{gap:6px;margin:0 0 18px}
+ .filters button,.profile-tags a{min-height:36px;padding:5px 10px;font-size:15px}
+ .profile-tags{gap:6px}
+}

@@ -2,7 +2,8 @@ name: Example
 hook: Put the public tagline here.
 url: https://dreamjourneyai.com/app/creation/00000000-0000-0000-0000-000000000000
 pictures: example.webp
-tags: Fantasy, Character
+tags: Fantasy
+search:
 source:
 more_url:
 
