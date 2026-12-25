@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Scene quiz</title>
+  <meta name="description" content="Read two openings for each scene. Which would you keep reading?">
+  <meta property="og:title" content="Scene quiz">
+  <meta property="og:description" content="Read two openings for each scene. Which would you keep reading?">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="quiz.css">
+  <script src="quiz.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 44 36" aria-hidden="true"><path fill="currentColor" d="M0 4h10l6 20L28 4h10L19 35H9zM37 15l2 6 5 2-5 2-2 6-2-6-6-2 6-2z"/></svg>
+      <span>Vid’s characters</span>
+    </div>
+    <span id="progress"></span>
+    <button id="stop" hidden>Stop here</button>
+  </header>
+  <main>
+    <p id="loading" role="status">Loading scenes…</p>
+    <section id="start" class="sheet" hidden>
+      <div class="eyebrow" id="round"></div>
+      <h1 tabindex="-1">Scene quiz</h1>
+      <p class="lead">Each scene has two openings by different AI writers. Pick the one you’d rather keep reading. No right answers.</p>
+      <p><strong>18+ only.</strong> Expect strong language. When you see <strong>{{user}}</strong>, that’s you.</p>
+      <p><span id="length"></span> Even a few picks help. Stop anytime. <span id="storage">Your place is saved on this device.</span> Your picks stay here until you send them yourself.</p>
+      <form>
+        <label for="name">Nickname <span>(optional)</span></label>
+        <input id="name" maxlength="24" autocomplete="off" spellcheck="false">
+        <div class="row">
+          <button class="primary" id="begin" disabled>Start</button>
+          <button type="button" class="quiet" id="restart" hidden>Start over</button>
+        </div>
+      </form>
+      <dialog aria-labelledby="resetTitle">
+        <h2 id="resetTitle">Start over?</h2>
+        <p>This clears your picks and notes for this round.</p>
+        <form method="dialog" class="row">
+          <button value="cancel" autofocus>Cancel</button>
+          <button class="primary" value="clear">Start over</button>
+        </form>
+      </dialog>
+    </section>
+
+    <section id="reader" hidden>
+      <div id="scroll" tabindex="0" role="region" aria-label="Scene openings">
+        <div class="scene">
+          <div class="eyebrow" id="bot"></div>
+          <h1 id="title" tabindex="-1"></h1>
+          <p id="intro"></p>
+          <div class="versions">
+            <article><h2 tabindex="-1">Version A<button type="button" class="jump">Jump to B ↓</button></h2><div id="a"></div></article>
+            <article><h2 tabindex="-1">Version B<button type="button" class="jump">Back to A ↑</button></h2><div id="b"></div></article>
+          </div>
+        </div>
+      </div>
+      <div class="dock">
+        <span class="question">Which would you keep reading?</span>
+        <div role="group" aria-label="Which would you keep reading?" id="choices">
+          <button data-pick="A" aria-pressed="false" aria-label="Version A">A</button>
+          <button data-pick="B" aria-pressed="false" aria-label="Version B">B</button>
+          <button data-pick="T" aria-pressed="false">Can’t choose</button>
+        </div>
+        <label for="why" class="sr">Why? Optional, up to 120 characters</label>
+        <div class="reason">
+          <input id="why" maxlength="120" placeholder="Why? (optional)" autocomplete="off" spellcheck="false">
+          <span id="left" role="status"></span>
+        </div>
+        <button id="prev">Previous</button>
+        <button id="next" class="primary">Next</button>
+      </div>
+    </section>
+
+    <section id="finish" class="sheet" hidden>
+      <div class="eyebrow">Scene quiz</div>
+      <h1 id="count" tabindex="-1"></h1>
+      <div id="results" hidden>
+        <p>Send your picks to Vid the same way he sent you the link.</p>
+        <div class="row">
+          <button id="send" class="primary">Send picks</button>
+          <button id="copy">Copy</button>
+        </div>
+        <div id="status" role="status"></div>
+        <label for="receipt" class="sr">Your results to send</label>
+        <textarea id="receipt" readonly rows="6" spellcheck="false"></textarea>
+      </div>
+      <button id="resume">Keep going</button>
+      <div id="after" hidden>
+        <h2>After sending</h2>
+        <dialog id="confirm" aria-labelledby="sent">
+          <h2 id="sent">Sent your picks?</h2>
+          <p id="warning"></p>
+          <p>Please don’t tell anyone who hasn’t taken it yet.</p>
+          <form method="dialog" class="row">
+            <button value="cancel" autofocus>Go back</button>
+            <button class="primary" value="open">Open key</button>
+          </form>
+        </dialog>
+        <button id="reveal">See who wrote what</button>
+        <div id="summary" tabindex="-1"></div>
+      </div>
+    </section>
+  </main>
+  <div id="notice" role="status"></div>
+</body>
+</html>

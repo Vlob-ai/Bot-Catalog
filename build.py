@@ -344,6 +344,35 @@ main{{max-width:44rem;margin:12vh auto}}main .button{{margin:8px 14px 0 0}}</sty
 <script>if(location.pathname.endsWith('.html/'))location.replace(location.pathname.slice(0,-1)+location.search+location.hash)</script>
 </body></html>'''
 (out/'404.html').write_text(missing,encoding='utf8')
+def build_quiz():
+ src=root/'scene-quiz'
+ dest=out/'scene-quiz'
+ dest.mkdir()
+ held=set()
+ if '--hold-back' in sys.argv:
+  held=set(json.loads(read(Path(sys.argv[sys.argv.index('--hold-back')+1]))))
+ for name in ('index.html','quiz.css','quiz.js','rounds.json'):
+  shutil.copyfile(src/name,dest/name)
+ shutil.copytree(root/'fonts',dest/'fonts')
+ for spec in json.loads(read(src/'rounds.json')):
+  data,notes=spec['data'],spec['key']
+  payload=json.loads(read(src/data))
+  lookup=json.loads(base64.b64decode(json.loads(read(src/notes)),validate=True))
+  scenes=[s for s in payload['scenes'] if s['bot'] not in held]
+  ids=[v['id'] for s in scenes for v in s['versions']]
+  if not scenes or len(set(ids))!=2*len(scenes) or len({s['ref'] for s in scenes})!=len(scenes):
+   fail(data+' needs distinct scene references and two unique versions per scene.')
+  if any(len({lookup.get(v['id']) for v in s['versions']})!=2 for s in scenes) or set(ids)-lookup.keys():
+   fail(notes+' does not match the scenes.')
+  if len(scenes)==len(payload['scenes']) and set(ids)==lookup.keys():
+   for name in (data,notes):shutil.copyfile(src/name,dest/name)
+  else:
+   payload['scenes']=scenes
+   filtered={k:lookup[k] for k in sorted(ids)}
+   encoded=base64.b64encode(json.dumps(filtered,separators=(',',':')).encode()).decode()
+   (dest/data).write_text(json.dumps(payload,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
+   (dest/notes).write_text(json.dumps(encoded)+'\n',encoding='utf8')
+build_quiz()
 if '--preview' in sys.argv:
  offline=True;prefix=''
  body='<div id="home">'+home()+'</div>'
