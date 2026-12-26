@@ -41,7 +41,8 @@ The site makes a 480-pixel thumbnail and a large WebP up to 1200 pixels wide. Sm
 3. Copy **copy-me.txt**. Fill in the name, public hook, DreamJourney link, picture filename and any tags you want. The tags line is optional. Separate tags with commas and reuse existing spellings. Use Scenario for a playable setting. The search line is optional too. Either /app/creation/ID or /app/create/bot/ID works. Check that the bot is public. The site always links to its public page.
 4. Match picture names exactly, including capital letters. JPG, JPEG, PNG, WebP and GIF extensions work in any case. For multiple pictures, separate names with commas. The first is the cover. Leave pictures empty for a type-only cover.
 5. Put a fan work’s title in source. Use more_url for an optional secure cast page. Keep unused field names with empty values. The hook can stand alone. For a bio, leave a blank line after the fields and one between paragraphs. Use public material only and skip spoilers.
-6. Commit and check **Actions → Character gallery**. A failed run leaves the previous site in place. Open the failed build step and look for “Please fix”.
+6. To show scene art under the bio, add an optional scenes line above the blank line: `scenes: becky-two-mugs.webp = Two Mugs | becky-second-leg.webp = Second Leg`. Put | between scenes. Use the public scene title and a separate cleaned picture for each. Wide 16:9 pictures fit best. Up to 16 scenes.
+7. Commit and check **Actions → Character gallery**. A failed run leaves the previous site in place. Open the failed build step and look for “Please fix”.
 
 Review every upload for privacy, attribution and suitability. Keep explicit material, graphic violence, real-person likenesses and sexualized young-looking subjects out.
 

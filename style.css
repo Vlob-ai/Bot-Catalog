@@ -127,3 +127,12 @@ dialog :is(input,select,textarea){display:block;width:100%;padding:10px;margin-t
  .filters button,.profile-tags a{min-height:36px;padding:5px 10px;font-size:15px}
  .profile-tags{gap:6px}
 }
+
+.scenes{border-top:1px solid var(--line);margin-top:38px;padding-top:24px}
+.scenes h2{font-size:clamp(21px,2.1vw,36px);margin:0 0 14px}
+.scenes ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:22px 16px}
+.scenes a{display:block;color:inherit;text-decoration:none}
+.scenes img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;object-position:50% 25%;background:#25272b}
+.scenes strong{display:block;font:600 18px/1.2 Barlow,sans-serif;margin:9px 0 0;overflow-wrap:anywhere}
+@media(hover:hover){.scenes a:hover strong{text-decoration:underline}}
+@media(max-width:570px){.scenes{margin-top:26px;padding-top:18px}.scenes ul{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}.scenes strong{font-size:16px;margin-top:7px}}

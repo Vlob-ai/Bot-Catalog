@@ -56,7 +56,8 @@ def load_bot(f):
   d[k]=v.strip()
  d.setdefault('tags','')
  d.setdefault('search','')
- keys(d,['name','hook','url','pictures','tags','search','source','more_url'],name)
+ d.setdefault('scenes','')
+ keys(d,['name','hook','url','pictures','tags','search','source','more_url','scenes'],name)
  if re.search(r'(?im)^[a-z_]+:\s',bio):fail(name+' has a field after the blank line. Put the fields at the top and only prose below them.')
  if not d['name'] or not d['hook']:fail(name+' needs both a name and a public hook.')
  for field in ('name','hook','source','tags','search'):
@@ -80,6 +81,16 @@ def load_bot(f):
   if len(t)>40 or not t[0].isalnum() or not re.fullmatch(r"[\w][\w +&'’.-]*",t):fail(name+' needs short tags starting with a letter or number. Separate them with commas and remove special characters like | or #.')
  for p in d['pictures']:
   if not re.fullmatch(r'[\w -]+\.(webp|jpg|jpeg|png|gif)',p,re.I) or p not in filenames:fail(name+' needs a matching picture in bots. Check spelling, capitalization and extension.')
+ scenes=[]
+ for part in filter(None,(x.strip() for x in d['scenes'].split('|'))):
+  p,sep,title=(x.strip() for x in part.partition('='))
+  if not sep or not title or len(title)>60:fail(name+' needs scenes written as picture.webp = Scene title, with | between scenes and titles up to 60 characters.')
+  plain(title,f'{name} (scenes)')
+  if not re.fullmatch(r'[\w -]+\.(webp|jpg|jpeg|png|gif)',p,re.I) or p not in filenames:fail(name+' needs a matching scene picture in bots. Check spelling, capitalization and extension.')
+  if p in d['pictures'] or p in [q for q,_ in scenes]:fail(name+' lists the same picture twice. Use a separate file for each scene.')
+  scenes.append((p,title))
+ if len(scenes)>16:fail(name+' has more than 16 scenes. Keep the best ones.')
+ d['scenes']=scenes
  return dict(d,bio=bio.strip(),slug=f.stem,collections=[])
 filenames=set()
 for entry in folder.iterdir():
@@ -177,7 +188,7 @@ for s,b in bots.items():
   draw.text((60,850),"Vid's characters",font=ImageFont.load_default(size=40),fill='#101113')
   (out/'art'/(s+'-type-sm.webp')).write_bytes(encode(tile))
   images[s+'-type']=('art/'+s+'-type',960,960,False)
- for i,p in enumerate(b['pictures']):
+ for i,p in enumerate(b['pictures']+[p for p,_ in b['scenes']]):
   try:
    src=folder/p
    try:
@@ -187,12 +198,12 @@ for s,b in bots.items():
    except (ValueError,IndexError):large=clean(src)
    with Image.open(src) as pic:
     im=resize(pic,480)
-    if i==0:b['theme']=palette(im)
+    if i==0 and b['pictures']:b['theme']=palette(im)
     thumb=encode(im,82)
     if '--preview' in sys.argv:
      tiny[p]=inline(resize(im,300),65)
      if getattr(pic,'n_frames',1)>1:motion[p]=clip(src)
-   stem=f'art/{s}-{i}'
+   stem=f'art/{s}-{i}' if i<len(b['pictures']) else f"art/{s}-scene-{i-len(b['pictures'])+1}"
    (out/(stem+'.webp')).write_bytes(large)
    (out/(stem+'-sm.webp')).write_bytes(thumb)
    with Image.open(out/(stem+'.webp')) as test:
@@ -228,6 +239,17 @@ def art(s,i=0,big=False,hero=False):
  html=f'<img {src} style="object-position:{x}% {y}%" width="{w}" height="{h}" alt="{label}" loading="{loading}">'
  if big and moving:html+=f'<button class="play js" data-motion="{esc(p) if offline else url}">Play animation</button>'
  return html
+def scene_grid(s):
+ b=bots[s]
+ if not b['scenes']:return ''
+ cards=''
+ for p,title in b['scenes']:
+  stem,w,h,moving=images[p]
+  src=f'data-pic="{esc(p)}"' if offline else f'src="{prefix+stem}-sm.webp"'
+  img=f'<img {src} width="{w}" height="{h}" alt="" loading="lazy">'
+  # The published card opens the full picture. The offline preview has only small copies.
+  cards+=f'<li><a href="{prefix+stem}.webp">{img}<strong>{esc(title)}</strong></a></li>' if not offline else f'<li>{img}<strong>{esc(title)}</strong></li>'
+ return f'<section class="scenes"><h2>Scenes <small>{len(b["scenes"])}</small></h2><ul>{cards}</ul></section>'
 # Other tags are searchable but don't take up space on profiles or in the filter row.
 chip_tags=set('Female|Male|Fantasy|Romance|Sci-fi|Modern|Urban fantasy|Dark fantasy|Comedy|Mystery|Horror|Slice of life|Supernatural|Magic|Elves|Demons|Dragons|Vampires|AI & Robots|Deities|Heroes|Villains|RPG|Scenario|Anime|Games|Girlfriend|Wife|Boyfriend|Medieval'.split('|'))
 def visible_tags(tags):return [t for t in tags if t in chip_tags]
@@ -281,7 +303,7 @@ def detail(s):
  bio=''.join('<p>'+esc(p)+'</p>' for p in b['bio'].split('\n\n') if p.strip())
  return f'''<article class="{'long' if len(n)>23 or len(b['hook']+b['bio'])>150 else 'short'}"><div class="portraits">{pics}</div><div class="bio">
  {tag_links(b['tags'])}<h1>{n}</h1><p class="hook">{esc(b["hook"])}</p>{bio}
- <div class="actions">{request}<small>Requests are public and require a free GitHub account.</small>{links}</div>{source}</div></article>{related}'''
+ <div class="actions">{request}<small>Requests are public and require a free GitHub account.</small>{links}</div>{source}</div></article>{scene_grid(s)}{related}'''
 
 mock='''<dialog id="request"><form method="dialog"><small class="eyebrow">Preview only</small><h2>Request a scene</h2><p>Nothing will be sent. Keep requests non-explicit and leave out personal details.</p>
 <label>Bot<input id="bot" required></label><label>Scene idea<textarea rows="4" required></textarea></label>
